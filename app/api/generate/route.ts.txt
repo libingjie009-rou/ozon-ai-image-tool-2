@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+
+export async function POST(req: Request) {
+  const { apiKey, img, text } = await req.json();
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const prompt = `
+你是专业Ozon跨境电商美工设计师，严格按要求出图：
+1. 对商品图高精度智能抠图，边缘干净无毛刺、无白边
+2. 生成竖版3:4比例，符合Ozon平台主图规范
+3. 搭配俄罗斯主流审美电商背景，风格吸引25-40岁宝妈
+4. 将产品卖点自然融入画面文案，俄语排版美观，不遮挡主体产品
+5. 输出高清无水印图片，大小控制在10M以内
+只返回成品图片，不要任何多余文字解释。
+`;
+
+  const imageData = {
+    inlineData: {
+      data: img.split(",")[1],
+      mimeType: "image/png"
+    }
+  };
+
+  const res = await model.generateContent([prompt, imageData]);
+  const aiImg = res.response.text().trim();
+  
+  return NextResponse.json({ img: aiImg });
+}

@@ -1,0 +1,35 @@
+// 工具通用函数
+export function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// 固定裁剪 3:4 Ozon 比例
+export function resizeToOzonRatio(imgSrc: string): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d")!;
+      const targetRatio = 0.75;
+
+      let cropW = img.width;
+      let cropH = img.width / targetRatio;
+
+      if (cropH > img.height) {
+        cropH = img.height;
+        cropW = img.height * targetRatio;
+      }
+
+      canvas.width = cropW;
+      canvas.height = cropH;
+      ctx.drawImage(img, (img.width - cropW) / 2, (img.height - cropH) / 2, cropW, cropH);
+      resolve(canvas.toDataURL("image/png", 1.0));
+    };
+    img.src = imgSrc;
+  });
+}

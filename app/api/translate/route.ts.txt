@@ -1,0 +1,15 @@
+import { NextResponse } from "next/server";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+
+export async function POST(req: Request) {
+  const { apiKey, text } = await req.json();
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const prompt = `你是俄罗斯Ozon电商文案专家，把下面中文商品卖点，翻译成地道电商俄语，不要机翻直译，语气适合主图文案，只返回翻译结果，不要多余解释：
+${text}`;
+
+  const result = await model.generateContent(prompt);
+  const ruText = result.response.text().trim();
+  return NextResponse.json({ ruText });
+}
